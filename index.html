@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ADIN Cell Explorer — the tiny city inside every living thing</title>
+<meta name="description" content="Explore animal, plant and bacteria cells in simple words. Tap each part, compare cells, feel the true sizes, and test yourself with a quiz. Works offline.">
+<style>
+:root{--bg:#0c1118;--panel:#131c28;--panel2:#182434;--text:#eef3f8;--muted:#a9b8c9;--line:#26374d;--accent:#57c7a3;--accent2:#f2b879;--pink:#e58bb1;--blue:#7db4e8;--radius:18px}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 80% -10%,#17324a 0,transparent 60%),var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.55}
+.wrap{max-width:1120px;margin:0 auto;padding:24px 18px 60px}
+header{padding:26px 0 8px}.brand{color:var(--accent);font-weight:800;letter-spacing:.18em;font-size:13px}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:8px 0}h1 span{color:var(--accent)}
+.lede{color:var(--muted);font-size:18px;max-width:760px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}
+.tabs button,.pill{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:999px;padding:10px 18px;cursor:pointer;font-size:15px}
+.tabs button.on{background:var(--accent);color:#06251b;font-weight:700;border-color:var(--accent)}
+.pill.on{background:var(--accent2);color:#2a1a05;font-weight:700;border-color:var(--accent2)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:18px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.card h2{margin-top:0}.muted{color:var(--muted)}
+svg{width:100%;height:auto;display:block}
+.dot{cursor:pointer}.dot circle{stroke:#0c1118;stroke-width:2}.dot:hover circle,.dot.sel circle{stroke:#fff;stroke-width:3}
+.dot text{fill:#dbe7f3;font-size:12px;font-weight:600;paint-order:stroke;stroke:#0c1118;stroke-width:3}
+.search{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px;margin:12px 0}
+.parts{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.parts{grid-template-columns:1fr}}
+.part{text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:12px;cursor:pointer}
+.part:hover,.part.sel{border-color:var(--accent)}.part b{display:block}.part small{color:var(--muted)}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;margin-right:6px}
+.b-animal{background:#173a5e;color:#a9cdf2}.b-plant{background:#14402f;color:#93e2c2}.b-bacteria{background:#4a2c14;color:#f2c79b}
+.detail h3{font-size:28px;margin:4px 0}.job{font-size:18px}.fact{background:var(--panel2);border-left:4px solid var(--accent2);padding:12px 14px;border-radius:0 12px 12px 0}
+table{width:100%;border-collapse:collapse}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--accent)}
+.yes{color:var(--accent);font-weight:700}.no{color:#7d8ea3}
+label{display:block;margin:14px 0 6px;font-weight:600}input[type=range]{width:100%}select,input[type=number]{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:16px}
+.big{font-size:34px;font-weight:800;color:var(--accent)}.bar{height:14px;background:var(--panel2);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;font-size:16px}
+.opt.right{border-color:var(--accent);background:#12362a}.opt.wrong{border-color:#e06c75;background:#3a1a20}
+.btn{background:var(--accent);color:#06251b;border:0;border-radius:999px;padding:12px 22px;font-weight:800;cursor:pointer;font-size:16px}
+footer{color:var(--muted);margin-top:34px;font-size:14px}.hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="brand">ADIN · BIOLOGY IN SIMPLE WORDS</div>
+<h1>Cell <span>Explorer</span></h1>
+<p class="lede">Every living thing is built from cells — tiny rooms full of tiny workers. Tap a part of the cell, see what job it does, compare animal, plant and bacteria cells, and feel how small this world really is.</p>
+</header>
+
+<nav class="tabs" id="tabs">
+<button data-tab="explore" class="on">Explore a cell</button>
+<button data-tab="compare">Compare cells</button>
+<button data-tab="size">Size lab</button>
+<button data-tab="quiz">Quiz</button>
+</nav>
+
+<section id="tab-explore">
+<div style="display:flex;gap:8px;flex-wrap:wrap" id="cellPills">
+<button class="pill on" data-cell="animal">Animal cell</button>
+<button class="pill" data-cell="plant">Plant cell</button>
+<button class="pill" data-cell="bacteria">Bacteria cell</button>
+</div>
+<p class="muted" id="cellIntro"></p>
+<div class="grid">
+<div class="card"><h2 id="diagramTitle">Animal cell</h2><div id="diagram"></div>
+<p class="muted">Tap a dot — or a name on the right. The drawing is a simple map, not to scale: real parts move and change shape.</p></div>
+<div>
+<div class="card detail" id="detail"></div>
+<div class="card" style="margin-top:18px"><h2>All the parts</h2>
+<input class="search" id="search" type="search" placeholder="Search a part… try “energy” or “wall”">
+<div class="parts" id="parts"></div></div>
+</div>
+</div>
+</section>
+
+<section id="tab-compare" class="hidden">
+<div class="card"><h2>Animal vs plant vs bacteria</h2>
+<p class="muted" id="compareSummary"></p>
+<div style="overflow-x:auto"><table id="compareTable"></table></div>
+<p class="fact"><b>One big idea:</b> animal and plant cells keep their DNA safe inside a nucleus. Bacteria have no nucleus — their DNA floats in the open. That one difference splits almost all life into two great families.</p>
+</div>
+</section>
+
+<section id="tab-size" class="hidden">
+<div class="grid">
+<div class="card"><h2>How small is small?</h2>
+<p class="muted">Pick two things. We count how many of the small one fit across the big one, side by side.</p>
+<label>Big thing</label><select id="bigThing"></select>
+<label>Small thing</label><select id="smallThing"></select>
+<p class="big" id="fitOut"></p><p class="muted" id="fitNote"></p>
+<div class="bar"><i id="fitBar" style="width:10%"></i></div>
+</div>
+<div class="card"><h2>Microscope maths</h2>
+<p class="muted">Scientists measure a cell in a photo, then work backwards to its real size.</p>
+<label>Size in the photo (mm)</label><input type="number" id="imgMm" value="30" min="0" step="any">
+<label>Microscope magnification (×)</label><input type="number" id="mag" value="1000" min="1" step="any">
+<p class="big" id="realOut"></p><p class="muted" id="realNote"></p>
+<h2 style="margin-top:26px">Diffusion — why cells stay small</h2>
+<p class="muted">Food and oxygen must wander in through the surface. A big cell has too much inside for its surface — so life uses many small cells instead of one giant cell.</p>
+<label>Cell radius (µm): <span id="radiusVal">10</span></label>
+<input type="range" id="radius" min="1" max="100" value="10">
+<p id="saOut" class="job"></p><p class="muted" id="saNote"></p>
+</div>
+</div>
+</section>
+
+<section id="tab-quiz" class="hidden">
+<div class="card"><h2>Test yourself — 10 questions</h2>
+<div id="quizBox"></div>
+</div>
+</section>
+
+<footer>
+<p>Educational tool in simple words — for learning biology, not medical advice. Sizes are typical textbook values; real cells vary a lot.</p>
+<p>Built by ADIN — adin-company.netlify.app · Works fully offline, no account, nothing leaves your device.</p>
+</footer>
+</div>
+
+<script>
+/*CORE-START*/
+"use strict";
+const CELLS = {
+  animal:{name:"Animal cell",intro:"The cell your body is made of. No wall, no green parts — it gets its food from other living things, and its soft edge lets it change shape and move."},
+  plant:{name:"Plant cell",intro:"A plant cell has everything an animal cell has, plus a strong wall and green chloroplasts that catch sunlight and make sugar from air and water."},
+  bacteria:{name:"Bacteria cell",intro:"Much smaller and simpler. No nucleus, no mitochondria — one tiny room that does everything itself. Bacteria were here billions of years before us."}
+};
+const ORGANELLES = [
+ {id:"nucleus",name:"Nucleus",simple:"The control office",job:"Holds the DNA — the instruction book for building and running the whole cell. It decides which instructions are read, and when.",foundIn:["animal","plant"],size:"About 5–10 µm across — often the biggest part you can see.",fact:"If you stretched out the DNA in one human cell, it would be about 2 metres long — packed into a ball smaller than a grain of sand is wide."},
+ {id:"mitochondria",name:"Mitochondria",simple:"The power stations",job:"Turn food and oxygen into usable energy (a molecule called ATP) that powers almost everything the cell does.",foundIn:["animal","plant"],size:"About 1–10 µm long, shaped like a small bean.",fact:"Mitochondria have their own small DNA. Scientists think they were once free bacteria that moved in and stayed — more than a billion years ago."},
+ {id:"ribosome",name:"Ribosome",simple:"The builders",job:"Read instructions copied from DNA and build proteins — the machines and building blocks of the cell — one piece at a time.",foundIn:["animal","plant","bacteria"],size:"About 20–30 nm — far too small for a normal microscope.",fact:"A busy cell can hold millions of ribosomes, all building proteins at the same time."},
+ {id:"membrane",name:"Cell membrane",simple:"The gatekeeper skin",job:"A thin, oily skin that holds the cell together and chooses what may enter or leave — food and oxygen in, waste out.",foundIn:["animal","plant","bacteria"],size:"About 7–10 nm thick.",fact:"The membrane is not a solid wall. It is more like a crowd of molecules that constantly move, open gates, and let the right things pass."},
+ {id:"cytoplasm",name:"Cytoplasm",simple:"The jelly everything floats in",job:"The watery jelly inside the cell. It holds all the parts, and many of the cell's chemical jobs happen right in it.",foundIn:["animal","plant","bacteria"],size:"Fills most of the cell.",fact:"Cytoplasm is mostly water, but it is crowded — packed with proteins, salts and sugars, more like a thick soup than plain water."},
+ {id:"er",name:"Endoplasmic reticulum",simple:"The folding workshop",job:"A folded network of sheets and tubes where new proteins are folded into shape and fats for membranes are made.",foundIn:["animal","plant"],size:"Spreads through much of the cell, often around the nucleus.",fact:"Spread flat, the endoplasmic reticulum of one liver cell would cover an area many times bigger than the cell itself."},
+ {id:"golgi",name:"Golgi apparatus",simple:"The post office",job:"Receives proteins, finishes them, puts address labels on them, and sends them in tiny bubbles to where they are needed.",foundIn:["animal","plant"],size:"About 1–3 µm, a stack of flat sacs.",fact:"It is named after Camillo Golgi, who first saw it in 1898 — and many scientists doubted him for years."},
+ {id:"lysosome",name:"Lysosome",simple:"The clean-up crew",job:"A bubble of strong juices that breaks down old parts, waste and invading germs into pieces the cell can reuse.",foundIn:["animal"],size:"About 0.1–1 µm.",fact:"The juices inside are so strong that the lysosome keeps them sealed away — like keeping acid in a locked bottle."},
+ {id:"vacuole",name:"Vacuole",simple:"The storage tank",job:"A storage sac for water, food and waste. In plant cells one huge vacuole presses outward and keeps the plant firm and upright.",foundIn:["plant","animal"],size:"In plants it can fill most of the cell; in animals it is small.",fact:"A wilting plant is mostly vacuoles losing water pressure — water the plant, the tanks refill, and it stands up again."},
+ {id:"chloroplast",name:"Chloroplast",simple:"The solar kitchen",job:"Catches sunlight and uses it to build sugar from water and carbon dioxide — photosynthesis, the cooking that feeds almost all life.",foundIn:["plant"],size:"About 5 µm long, green and lens-shaped.",fact:"Like mitochondria, chloroplasts carry their own DNA — another ancient bacteria that moved in and became part of the cell."},
+ {id:"cellwall",name:"Cell wall",simple:"The strong outer wall",job:"A tough wall outside the membrane that protects the cell and holds its shape. In plants it is made of cellulose — the stuff of wood and paper.",foundIn:["plant","bacteria"],size:"About 0.1–1 µm thick in plants.",fact:"You cannot digest cellulose, but the bacteria in a cow's stomach can — that is how cows live on grass."},
+ {id:"cytoskeleton",name:"Cytoskeleton",simple:"The inner scaffolding",job:"A web of tiny rods and ropes that gives the cell shape, moves parts around like roads, and helps the cell crawl or divide.",foundIn:["animal","plant"],size:"Rods only about 7–25 nm thick, but they cross the whole cell.",fact:"Some of these rods act like train tracks, with motor proteins walking along them carrying cargo step by step."},
+ {id:"centrosome",name:"Centrosome",simple:"The division organiser",job:"Helps organise the ropes that pull copied DNA apart when an animal cell divides into two new cells.",foundIn:["animal"],size:"About 0.5 µm, near the nucleus.",fact:"Plant cells divide perfectly well without one — they build their division ropes in a different way."},
+ {id:"nucleoid",name:"Nucleoid",simple:"DNA with no office",job:"The region where a bacteria cell keeps its DNA — not sealed in a nucleus, just bundled in the open cytoplasm.",foundIn:["bacteria"],size:"Fills a good part of the tiny bacteria cell.",fact:"Because there is no nucleus wall, bacteria can read their DNA and build proteins at the same time — very fast."},
+ {id:"flagellum",name:"Flagellum",simple:"The swimming tail",job:"A long whip-like tail that spins like a propeller and pushes the bacteria through water toward food or away from danger.",foundIn:["bacteria"],size:"Several µm long, but only about 20 nm thick.",fact:"The flagellum's motor can spin hundreds of times per second — and reverse direction almost instantly."},
+ {id:"plasmid",name:"Plasmid",simple:"The bonus instruction card",job:"A small extra ring of DNA carrying bonus instructions — sometimes the trick to survive an antibiotic. Bacteria can pass plasmids to each other.",foundIn:["bacteria"],size:"A tiny DNA ring, far smaller than the main DNA.",fact:"Scientists borrow plasmids to carry new instructions into bacteria — a basic tool of modern medicine and farming."}
+];
+const SIZES = [
+ {id:"ribosome",name:"Ribosome",nm:25},
+ {id:"virus",name:"A typical virus",nm:100},
+ {id:"bacteria",name:"Bacteria cell",nm:2000},
+ {id:"mito",name:"Mitochondrion",nm:2000},
+ {id:"nucleus",name:"Nucleus",nm:7000},
+ {id:"animalcell",name:"Animal cell",nm:20000},
+ {id:"plantcell",name:"Plant cell",nm:50000},
+ {id:"hair",name:"Human hair (width)",nm:70000},
+ {id:"sand",name:"Grain of sand",nm:500000},
+ {id:"coin",name:"A coin (width)",nm:20000000}
+];
+function organellesIn(cell){return ORGANELLES.filter(o=>o.foundIn.includes(cell));}
+function sharedBy(cells){return ORGANELLES.filter(o=>cells.every(c=>o.foundIn.includes(c)));}
+function onlyIn(cell){return ORGANELLES.filter(o=>o.foundIn.length===1&&o.foundIn[0]===cell);}
+function searchOrganelles(query,cell){
+  const q=(query||"").trim().toLowerCase();
+  let list=cell?organellesIn(cell):ORGANELLES.slice();
+  if(!q)return list;
+  return list.filter(o=>(o.name+" "+o.simple+" "+o.job).toLowerCase().includes(q));
+}
+function compareRows(){
+  return ORGANELLES.map(o=>({id:o.id,name:o.name,animal:o.foundIn.includes("animal"),plant:o.foundIn.includes("plant"),bacteria:o.foundIn.includes("bacteria")}));
+}
+function howManyFit(bigNm,smallNm){
+  if(!(bigNm>0)||!(smallNm>0))return null;
+  return bigNm/smallNm;
+}
+function formatSize(nm){
+  if(!(nm>0))return "—";
+  if(nm<1000)return trimNum(nm)+" nm";
+  if(nm<100000)return trimNum(nm/1000)+" µm";
+  if(nm<10000000)return trimNum(nm/1000000)+" mm";
+  return trimNum(nm/10000000)+" cm";
+}
+function trimNum(x){return String(Math.round(x*100)/100);}
+function realSizeUm(imageMm,magnification){
+  if(!(imageMm>=0)||!(magnification>0))return null;
+  return imageMm*1000/magnification;
+}
+function surfaceToVolume(radiusUm){
+  if(!(radiusUm>0))return null;
+  return 3/radiusUm; /* sphere: 4πr² / (4/3πr³) = 3/r, per µm */
+}
+function mulberry32(seed){
+  let a=seed>>>0;
+  return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
+}
+function shuffled(arr,rng){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+function makeQuiz(seed,count){
+  const rng=mulberry32(seed);
+  const kinds=["job","where","simple"];
+  const pool=shuffled(ORGANELLES,rng);
+  const questions=[];
+  for(let i=0;i<Math.min(count,pool.length);i++){
+    const target=pool[i],kind=kinds[i%kinds.length];
+    let prompt,answer,options;
+    if(kind==="job"){
+      prompt="Which part does this job? “"+target.job+"”";
+      answer=target.name;
+      options=shuffled([target,...shuffled(ORGANELLES.filter(o=>o.id!==target.id),rng).slice(0,3)],rng).map(o=>o.name);
+    }else if(kind==="simple"){
+      prompt="“"+target.simple+"” — which part is that?";
+      answer=target.name;
+      options=shuffled([target,...shuffled(ORGANELLES.filter(o=>o.id!==target.id),rng).slice(0,3)],rng).map(o=>o.name);
+    }else{
+      const cells=["animal","plant","bacteria"];
+      const cell=cells[Math.floor(rng()*3)];
+      const inside=target.foundIn.includes(cell);
+      prompt="True or false: a "+CELLS[cell].name.toLowerCase()+" has a "+target.name.toLowerCase()+".";
+      answer=inside?"True":"False";
+      options=["True","False"];
+    }
+    questions.push({prompt,answer,options,explain:target.name+" — "+target.simple.toLowerCase()+". Found in: "+target.foundIn.map(c=>CELLS[c].name.toLowerCase()).join(", ")+"."});
+  }
+  return questions;
+}
+function scoreQuiz(questions,answers){
+  let right=0;
+  questions.forEach((q,i)=>{if(answers[i]===q.answer)right++;});
+  return {right,total:questions.length,percent:questions.length?Math.round(right/questions.length*100):0};
+}
+/*CORE-END*/
+
+/* ---------- UI ---------- */
+const $=s=>document.querySelector(s);
+let currentCell="animal",selectedId="nucleus";
+const SPOTS={
+ animal:{nucleus:[250,150],mitochondria:[130,110],ribosome:[330,230],membrane:[90,60],cytoplasm:[180,250],er:[320,110],golgi:[140,210],lysosome:[360,180],vacuole:[300,280],cytoskeleton:[110,290],centrosome:[250,240]},
+ plant:{nucleus:[150,110],mitochondria:[330,90],ribosome:[250,240],membrane:[70,50],cytoplasm:[200,170],er:[90,200],golgi:[350,200],vacuole:[250,140],chloroplast:[140,270],cellwall:[450,40],cytoskeleton:[330,290]},
+ bacteria:{nucleoid:[250,150],ribosome:[150,110],membrane:[110,90],cytoplasm:[330,210],cellwall:[450,60],flagellum:[470,260],plasmid:[340,110]}
+};
+function diagramSVG(cell){
+  let shape="";
+  if(cell==="animal")shape='<ellipse cx="250" cy="175" rx="215" ry="140" fill="#1b2f47" stroke="#7db4e8" stroke-width="5"/><ellipse cx="250" cy="150" rx="70" ry="55" fill="#274a73" stroke="#a9cdf2" stroke-width="3"/><ellipse cx="130" cy="110" rx="38" ry="18" fill="#7a4a63" transform="rotate(-25 130 110)"/><path d="M90 230 q60 -35 120 0 t120 0" fill="none" stroke="#57c7a3" stroke-width="4" opacity=".7"/>';
+  if(cell==="plant")shape='<rect x="35" y="25" width="430" height="300" rx="26" fill="#123528" stroke="#57c7a3" stroke-width="10"/><rect x="55" y="45" width="390" height="260" rx="20" fill="#173d2c" stroke="#93e2c2" stroke-width="3"/><ellipse cx="250" cy="145" rx="105" ry="80" fill="#1d5c46" opacity=".85"/><ellipse cx="150" cy="110" rx="52" ry="42" fill="#274a73" stroke="#a9cdf2" stroke-width="3"/><ellipse cx="140" cy="270" rx="42" ry="18" fill="#2e8b62" transform="rotate(-15 140 270)"/><ellipse cx="360" cy="270" rx="42" ry="18" fill="#2e8b62" transform="rotate(12 360 270)"/>';
+  if(cell==="bacteria")shape='<rect x="60" y="70" width="380" height="180" rx="90" fill="#3d2a16" stroke="#f2b879" stroke-width="8"/><path d="M130 160 q40 -55 85 -10 t90 5 t80 -20" fill="none" stroke="#f2c79b" stroke-width="6" stroke-linecap="round"/><path d="M440 240 q35 25 15 55 q-15 25 20 35" fill="none" stroke="#f2b879" stroke-width="5" stroke-linecap="round"/><circle cx="340" cy="110" r="16" fill="none" stroke="#e58bb1" stroke-width="4"/>';
+  const dots=organellesIn(cell).map(o=>{
+    const p=SPOTS[cell][o.id];if(!p)return"";
+    const anchor=p[0]>380?"end":"start",dx=p[0]>380?-14:14;
+    return '<g class="dot'+(o.id===selectedId?" sel":"")+'" data-id="'+o.id+'" tabindex="0" role="button" aria-label="'+o.name+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="10" fill="#f2b879"/><text x="'+(p[0]+dx)+'" y="'+(p[1]+4)+'" text-anchor="'+anchor+'">'+o.name+'</text></g>';
+  }).join("");
+  return '<svg viewBox="0 0 500 350" role="img" aria-label="'+CELLS[cell].name+' diagram">'+shape+dots+'</svg>';
+}
+function renderExplore(){
+  $("#cellIntro").textContent=CELLS[currentCell].intro;
+  $("#diagramTitle").textContent=CELLS[currentCell].name;
+  $("#diagram").innerHTML=diagramSVG(currentCell);
+  document.querySelectorAll(".dot").forEach(d=>{
+    d.addEventListener("click",()=>{selectedId=d.dataset.id;renderExplore();});
+    d.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();selectedId=d.dataset.id;renderExplore();}});
+  });
+  const o=ORGANELLES.find(x=>x.id===selectedId)||organellesIn(currentCell)[0];
+  selectedId=o.id;
+  $("#detail").innerHTML="<span>"+o.foundIn.map(c=>'<span class="badge b-'+c+'">'+CELLS[c].name+'</span>').join("")+"</span>"+
+    "<h3>"+o.name+"</h3><p class='job'><b>"+o.simple+".</b> "+o.job+"</p>"+
+    "<p class='muted'><b>Size:</b> "+o.size+"</p><p class='fact'>"+o.fact+"</p>";
+  const list=searchOrganelles($("#search").value,currentCell);
+  $("#parts").innerHTML=list.length?list.map(p=>'<button class="part'+(p.id===selectedId?" sel":"")+'" data-id="'+p.id+'"><b>'+p.name+'</b><small>'+p.simple+'</small></button>').join("")
+    :'<p class="muted">No part matches that search in this cell. Try “energy”, “wall” or “DNA”.</p>';
+  document.querySelectorAll(".part").forEach(b=>b.addEventListener("click",()=>{selectedId=b.dataset.id;renderExplore();}));
+}
+document.querySelectorAll("#cellPills .pill").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#cellPills .pill").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");currentCell=b.dataset.cell;
+  if(!organellesIn(currentCell).some(o=>o.id===selectedId))selectedId=organellesIn(currentCell)[0].id;
+  renderExplore();
+}));
+$("#search").addEventListener("input",renderExplore);
+
+function renderCompare(){
+  const shared=sharedBy(["animal","plant","bacteria"]).map(o=>o.name).join(", ");
+  $("#compareSummary").textContent="All three share the basics of life: "+shared.toLowerCase()+". Plant-only: "+onlyIn("plant").map(o=>o.name).join(", ").toLowerCase()+". Bacteria-only: "+onlyIn("bacteria").map(o=>o.name).join(", ").toLowerCase()+".";
+  $("#compareTable").innerHTML="<tr><th>Part</th><th>Animal</th><th>Plant</th><th>Bacteria</th></tr>"+
+    compareRows().map(r=>"<tr><td><b>"+r.name+"</b></td>"+["animal","plant","bacteria"].map(c=>'<td class="'+(r[c]?"yes":"no")+'">'+(r[c]?"✓ yes":"— no")+"</td>").join("")+"</tr>").join("");
+}
+function fillSizes(){
+  const opts=SIZES.map(s=>'<option value="'+s.id+'">'+s.name+" — "+formatSize(s.nm)+"</option>").join("");
+  $("#bigThing").innerHTML=opts;$("#smallThing").innerHTML=opts;
+  $("#bigThing").value="hair";$("#smallThing").value="bacteria";
+}
+function renderSize(){
+  const big=SIZES.find(s=>s.id===$("#bigThing").value),small=SIZES.find(s=>s.id===$("#smallThing").value);
+  const n=howManyFit(big.nm,small.nm);
+  $("#fitOut").textContent=n>=1?("≈ "+trimNum(n)+" across"):("Smaller — only "+trimNum(n)+" of it");
+  $("#fitNote").textContent="About "+trimNum(n)+" × "+small.name.toLowerCase()+" ("+formatSize(small.nm)+") fit across one "+big.name.toLowerCase()+" ("+formatSize(big.nm)+"), side by side in a line.";
+  $("#fitBar").style.width=Math.max(2,Math.min(100,Math.log10(Math.max(n,1))*25))+"%";
+  const real=realSizeUm(parseFloat($("#imgMm").value),parseFloat($("#mag").value));
+  $("#realOut").textContent=real===null?"—":("Real size ≈ "+trimNum(real)+" µm");
+  $("#realNote").textContent=real===null?"Enter a photo size and a magnification above zero.":
+    "Worked steps: "+$("#imgMm").value+" mm = "+trimNum(parseFloat($("#imgMm").value)*1000)+" µm in the photo, divided by "+$("#mag").value+"× magnification = "+trimNum(real)+" µm real.";
+  const r=parseFloat($("#radius").value);$("#radiusVal").textContent=r;
+  const sv=surfaceToVolume(r);
+  $("#saOut").textContent="Surface for each bit of inside: "+trimNum(sv)+" per µm";
+  $("#saNote").textContent=r<=15?"Small cell: lots of surface for its insides — food and oxygen get in easily.":
+    r<=50?"Getting big: the inside grows faster than the surface, so supply gets harder.":
+    "Very big for a cell: the deep inside would starve. This is why big living things use millions of small cells.";
+}
+["bigThing","smallThing","imgMm","mag","radius"].forEach(id=>$("#"+id).addEventListener("input",renderSize));
+
+let quiz=[],quizAnswers=[],quizIdx=0;
+function startQuiz(){
+  quiz=makeQuiz(Date.now()%1000000000,10);quizAnswers=[];quizIdx=0;renderQuiz();
+}
+function renderQuiz(){
+  const box=$("#quizBox");
+  if(quizIdx>=quiz.length){
+    const s=scoreQuiz(quiz,quizAnswers);
+    box.innerHTML="<p class='big'>"+s.right+" / "+s.total+" — "+s.percent+"%</p>"+
+      "<p class='job'>"+(s.percent>=80?"Excellent. You know your way around a cell.":s.percent>=50?"Good start. Explore the parts you missed, then try again.":"Every scientist started somewhere. Tap through the cell once more, then retry.")+"</p>"+
+      '<button class="btn" id="again">New quiz</button>';
+    $("#again").addEventListener("click",startQuiz);return;
+  }
+  const q=quiz[quizIdx];
+  box.innerHTML="<p class='muted'>Question "+(quizIdx+1)+" of "+quiz.length+"</p><p class='job'><b>"+q.prompt+"</b></p>"+
+    q.options.map(o=>'<button class="opt" data-v="'+o.replace(/"/g,"&quot;")+'">'+o+"</button>").join("")+
+    '<p id="quizWhy" class="fact hidden"></p>';
+  box.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+    if(quizAnswers[quizIdx]!==undefined)return;
+    quizAnswers[quizIdx]=b.dataset.v;
+    box.querySelectorAll(".opt").forEach(x=>{
+      if(x.dataset.v===q.answer)x.classList.add("right");
+      else if(x===b)x.classList.add("wrong");
+    });
+    const why=$("#quizWhy");why.classList.remove("hidden");
+    why.innerHTML=(b.dataset.v===q.answer?"<b>Right.</b> ":"<b>Not quite — answer: "+q.answer+".</b> ")+q.explain+
+      ' <button class="btn" id="nextQ" style="margin-left:10px">Next</button>';
+    $("#nextQ").addEventListener("click",()=>{quizIdx++;renderQuiz();});
+  }));
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("#tabs button").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");
+  ["explore","compare","size","quiz"].forEach(t=>$("#tab-"+t).classList.toggle("hidden",t!==b.dataset.tab));
+  if(b.dataset.tab==="quiz"&&!quiz.length)startQuiz();
+}));
+renderExplore();renderCompare();fillSizes();renderSize();
+</script>
+</body>
+</html>
